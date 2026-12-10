@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TradingClocks — حاسبة اللوت</title>
+  <style>
+    :root {
+      --bg-main: #191919;
+      --bg-card: #202020;
+      --bg-card-hover: #252525;
+      --bg-subtle: #272727;
+      --bg-input: #161616;
+      --border-color: #2f2f2f;
+      --text-primary: #ebebeb;
+      --text-secondary: #9b9b9b;
+      --text-muted: #6e6e6e;
+      --title-red: #ff7369;
+      --green: #3fb950;
+      --green-bg: rgba(63, 185, 80, 0.14);
+      --green-border: rgba(63, 185, 80, 0.35);
+      --red: #f85149;
+      --red-bg: rgba(248, 81, 73, 0.14);
+      --red-border: rgba(248, 81, 73, 0.35);
+      --amber: #e3b341;
+      --amber-bg: rgba(227, 179, 65, 0.14);
+      --blue: #58a6ff;
+      --blue-bg: rgba(88, 166, 255, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Noto Kufi Arabic", "Segoe UI Arabic", Tahoma, sans-serif;
+      min-height: 100vh;
+      padding: 20px 24px 40px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--title-red);
+      letter-spacing: -0.02em;
+    }
+
+    .clock-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .date-text {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .live-time {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tz-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    /* Layout Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 920px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      color: var(--text-primary);
+      background-color: #2f2f2f;
+    }
+
+    .btn-primary {
+      background-color: var(--blue-bg);
+      color: var(--blue);
+      border-color: rgba(88, 166, 255, 0.35);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background-color: rgba(88, 166, 255, 0.24);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .input, .select {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input:focus, .select:focus {
+      border-color: var(--blue);
+    }
+
+    /* Direction Switch */
+    .dir-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .dir-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+
+    .dir-btn.active-sell {
+      background-color: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red);
+    }
+
+    .dir-btn.active-buy {
+      background-color: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    /* Calculated Output Cards */
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .res-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .res-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .res-val {
+      font-size: 19px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      text-align: right;
+      color: var(--text-primary);
+    }
+
+    .res-val.lot-highlight {
+      color: var(--amber);
+      font-size: 22px;
+    }
+
+    .res-val.sl-price-txt {
+      color: var(--red);
+    }
+
+    .meta-summary {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-summary strong {
+      color: var(--text-primary);
+    }
+
+    .save-row {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    /* Saved Trades Log */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .log-item {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .log-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .log-title-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-sell {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .badge-buy {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    .badge-lot {
+      background: var(--amber-bg);
+      color: var(--amber);
+      direction: ltr;
+    }
+
+    .log-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 7px;
+      border-radius: 6px;
+    }
+
+    .del-btn:hover {
+      color: var(--red);
+      background: rgba(248, 81, 73, 0.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <h1 class="brand-title">حاسبة اللوت</h1>
+      <div class="clock-bar">
+        <span class="date-text" id="headerDate">—</span>
+        <span class="live-time" id="headerTime">—</span>
+        <span class="tz-pill" id="headerTz">LOCAL</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Inputs Card -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">بيانات الصفقة والمخاطرة</span>
+          <button type="button" class="btn" id="resetDefaultsBtn">↺ استعادة الافتراضي</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="capitalInput">Capital ($)</label>
+            <input type="number" step="any" class="input" id="capitalInput" value="300" />
+          </div>
+
+          <div class="field">
+            <label>Direction</label>
+            <div class="dir-toggle">
+              <button type="button" class="dir-btn active-sell" id="btnSell" onclick="setDirection('Sell')">Sell</button>
+              <button type="button" class="dir-btn" id="btnBuy" onclick="setDirection('Buy')">Buy</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="targetSlInput">$ Target SL (مبلغ المخاطرة بالدولار)</label>
+            <input type="number" step="any" class="input" id="targetSlInput" value="3" />
+          </div>
+
+          <div class="field">
+            <label for="entryInput">Entry (سعر الدخول)</label>
+            <input type="number" step="any" class="input" id="entryInput" value="5000" />
+          </div>
+
+          <div class="field">
+            <label for="slPriceInput">SL Price (سعر وقف الخسارة)</label>
+            <input type="number" step="any" class="input" id="slPriceInput" value="5003" />
+          </div>
+
+          <div class="field">
+            <label for="sessionSelect">تحديد الجلسة / الملاحظة</label>
+            <select class="select" id="sessionSelect">
+              <option value="Overlap (LDN-NY) 🔥">Overlap (LDN-NY) 🔥</option>
+              <option value="London Session">London Session</option>
+              <option value="New York Session">New York Session</option>
+              <option value="Asian Session">Asian Session</option>
+            </select>
+          </div>
+
+          <div class="field field-full">
+            <label for="contractSizeInput">حجم العقد للذهب (Contract Size — افتراضي 100 أونصة)</label>
+            <input type="number" step="any" class="input" id="contractSizeInput" value="100" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Calculations Card -->
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">النتائج المحسوبة</span>
+          <span class="badge badge-lot" id="riskPctPill">1% Risk</span>
+        </div>
+
+        <div class="result-cards">
+          <div class="res-box">
+            <div class="res-label">Lot المقترح</div>
+            <div class="res-val lot-highlight" id="outLot">0.01</div>
+          </div>
+
+          <div class="res-box">
+            <div class="res-label">SL &amp; Lot (المخاطرة الفعلية)</div>
+            <div class="res-val" id="outSlLot">(1%) 3$</div>
+          </div>
+
+          <div class="res-box">
+            <div class="res-label">Entry</div>
+            <div class="res-val" id="outEntry">5,000.00 US$</div>
+          </div>
+
+          <div class="res-box">
+            <div class="res-label">SL Price</div>
+            <div class="res-val sl-price-txt" id="outSlPrice">5,003.00 US$</div>
+          </div>
+        </div>
+
+        <div class="meta-summary">
+          <div>فرق الوقف: <strong id="outDiff">3.00$</strong></div>
+          <div>الجلسة: <strong id="outSession">Overlap (LDN-NY) 🔥</strong></div>
+          <div>الوقت الحالي: <strong id="outTime12h">—</strong></div>
+        </div>
+
+        <div class="save-row">
+          <button type="button" class="btn btn-primary" id="saveCalculationBtn">+ حفظ الحساب في السجل</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Saved Calculations Log -->
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title">سجل الحسابات المحفوظة</span>
+        <button type="button" class="btn" id="clearHistoryBtn">مسح السجل</button>
+      </div>
+      <div class="log-list" id="historyList"></div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_CALC_KEY = "tc_lot_calc_state_v1";
+    const STORAGE_HIST_KEY = "tc_lot_calc_history_v1";
+
+    const DEFAULT_CALC = {
+      capital: 300,
+      direction: "Sell",
+      targetSl: 3,
+      entry: 5000,
+      slPrice: 5003,
+      session: "Overlap (LDN-NY) 🔥",
+      contractSize: 100
+    };
+
+    let calcState = loadCalcState();
+    let historyItems = loadHistory();
+
+    function loadCalcState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_CALC_KEY);
+        return raw ? { ...DEFAULT_CALC, ...JSON.parse(raw) } : { ...DEFAULT_CALC };
+      } catch {
+        return { ...DEFAULT_CALC };
+      }
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_HIST_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCalcState() {
+      localStorage.setItem(STORAGE_CALC_KEY, JSON.stringify(calcState));
+    }
+
+    function saveHistory() {
+      localStorage.setItem(STORAGE_HIST_KEY, JSON.stringify(historyItems));
+    }
+
+    function format12h(date, withSeconds = false) {
+      return date.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        second: withSeconds ? "2-digit" : undefined,
+        hour12: true
+      });
+    }
+
+    function getLocalTzShort() {
+      try {
+        const parts = Intl.DateTimeFormat("en-US", { timeZoneName: "short" }).formatToParts(new Date());
+        const tzPart = parts.find(p => p.type === "timeZoneName");
+        return tzPart ? tzPart.value : "LOCAL";
+      } catch {
+        return "LOCAL";
+      }
+    }
+
+    function fmtUsdPrice(val) {
+      const n = Number(val) || 0;
+      return `${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} US$`;
+    }
+
+    function setDirection(dir) {
+      calcState.direction = dir === "Buy" ? "Buy" : "Sell";
+      document.getElementById("btnSell").className = "dir-btn" + (calcState.direction === "Sell" ? " active-sell" : "");
+      document.getElementById("btnBuy").className = "dir-btn" + (calcState.direction === "Buy" ? " active-buy" : "");
+      saveCalcState();
+      recalculate();
+    }
+
+    function computeMetrics() {
+      const capital = Math.max(0, Number(document.getElementById("capitalInput").value) || 0);
+      const targetSl = Math.max(0, Number(document.getElementById("targetSlInput").value) || 0);
+      const entry = Number(document.getElementById("entryInput").value) || 0;
+      const slPrice = Number(document.getElementById("slPriceInput").value) || 0;
+      const contractSize = Math.max(1, Number(document.getElementById("contractSizeInput").value) || 100);
+      const session = document.getElementById("sessionSelect").value;
+
+      calcState = {
+        capital,
+        direction: calcState.direction,
+        targetSl,
+        entry,
+        slPrice,
+        session,
+        contractSize
+      };
+      saveCalcState();
+
+      const priceDiff = Math.abs(entry - slPrice);
+      const rawLot = priceDiff > 0 ? targetSl / (priceDiff * contractSize) : 0;
+      const lot = Math.max(0.01, Math.floor(rawLot * 100) / 100);
+      const actualRiskUsd = lot * priceDiff * contractSize;
+      const riskPct = capital > 0 ? ((targetSl / capital) * 100) : 0;
+      const pctFormatted = Number.isInteger(riskPct) ? `${riskPct}%` : `${riskPct.toFixed(1)}%`;
+
+      return {
+        capital,
+        direction: calcState.direction,
+        targetSl,
+        entry,
+        slPrice,
+        session,
+        priceDiff,
+        lot,
+        actualRiskUsd,
+        pctFormatted
+      };
+    }
+
+    function recalculate() {
+      const m = computeMetrics();
+      document.getElementById("riskPctPill").textContent = `${m.pctFormatted} Risk`;
+      document.getElementById("outLot").textContent = m.lot.toFixed(2);
+      const riskDisplay = Number.isInteger(m.targetSl) ? `${m.targetSl}$` : `${m.targetSl.toFixed(2)}$`;
+      document.getElementById("outSlLot").textContent = `(${m.pctFormatted}) ${riskDisplay}`;
+      document.getElementById("outEntry").textContent = fmtUsdPrice(m.entry);
+      document.getElementById("outSlPrice").textContent = fmtUsdPrice(m.slPrice);
+      document.getElementById("outDiff").textContent = `${m.priceDiff.toFixed(2)}$`;
+      document.getElementById("outSession").textContent = m.session;
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (!historyItems.length) {
+        list.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 6px 4px;">لا توجد حسابات محفوظة بعد — اضغط "+ حفظ الحساب في السجل" لتوثيق الصفقة.</div>`;
+        return;
+      }
+
+      list.innerHTML = historyItems.map(item => {
+        const dirCls = item.direction === "Buy" ? "badge-buy" : "badge-sell";
+        return `
+          <div class="log-item">
+            <div class="log-main">
+              <div class="log-title-line">
+                <span>${item.createdLabel}</span>
+                <span class="badge ${dirCls}">${item.direction}</span>
+                <span class="badge badge-lot">Lot ${Number(item.lot).toFixed(2)}</span>
+                <span style="font-size: 12px; color: var(--text-secondary);">${item.session}</span>
+              </div>
+              <div class="log-sub">
+                Capital: ${item.capital}$ · Entry: ${fmtUsdPrice(item.entry)} · SL: ${fmtUsdPrice(item.slPrice)} · Risk: (${item.pctFormatted}) ${item.targetSl}$
+              </div>
+            </div>
+            <button type="button" class="del-btn" onclick="deleteHistoryItem('${item.id}')" title="حذف">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function deleteHistoryItem(id) {
+      historyItems = historyItems.filter(x => x.id !== id);
+      saveHistory();
+      renderHistory();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("headerDate").textContent = now.toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric"
+      });
+      const t12 = format12h(now, true);
+      document.getElementById("headerTime").textContent = t12;
+      document.getElementById("outTime12h").textContent = format12h(now, false);
+      document.getElementById("headerTz").textContent = getLocalTzShort();
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("capitalInput").value = calcState.capital;
+      document.getElementById("targetSlInput").value = calcState.targetSl;
+      document.getElementById("entryInput").value = calcState.entry;
+      document.getElementById("slPriceInput").value = calcState.slPrice;
+      document.getElementById("sessionSelect").value = calcState.session;
+      document.getElementById("contractSizeInput").value = calcState.contractSize;
+      setDirection(calcState.direction);
+    }
+
+    ["capitalInput", "targetSlInput", "entryInput", "slPriceInput", "sessionSelect", "contractSizeInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", recalculate);
+      document.getElementById(id).addEventListener("change", recalculate);
+    });
+
+    document.getElementById("saveCalculationBtn").addEventListener("click", () => {
+      const m = computeMetrics();
+      const now = new Date();
+      const createdLabel = `${now.toLocaleDateString("en-US", { month: "short", day: "numeric" })} · ${format12h(now, false)}`;
+      historyItems.unshift({
+        id: `calc-${Date.now()}`,
+        createdLabel,
+        ...m
+      });
+      saveHistory();
+      renderHistory();
+    });
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      historyItems = [];
+      saveHistory();
+      renderHistory();
+    });
+
+    document.getElementById("resetDefaultsBtn").addEventListener("click", () => {
+      calcState = { ...DEFAULT_CALC };
+      saveCalcState();
+      syncInputsFromState();
+      recalculate();
+    });
+
+    syncInputsFromState();
+    renderHistory();
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
